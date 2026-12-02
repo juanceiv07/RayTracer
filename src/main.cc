@@ -50,7 +50,7 @@ void processInput(GLFWwindow *window)
 
 int main(){
     auto aspect_ratio = 16.0 / 9.0;
-    int width_i = 720;
+    int width_i = 720; //max 1 sample per frame in move is 720
     int height_i= std::max(int(width_i/aspect_ratio),1);
 
     auto viewport_height = 2.0;
@@ -187,6 +187,9 @@ int main(){
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
+    glDeleteVertexArrays(1, &VAO);
+    glDeleteBuffers(1, &VBO);
+
     glfwTerminate();
     return 0;
 

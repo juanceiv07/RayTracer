@@ -20,16 +20,6 @@ class HitList{
       void Add(std::shared_ptr<Hittable> object){
           hittables.push_back(object);
       }
-      bool blocking(const Ray&r, float tmax) const{
-          for(size_t i = 0 ; i < hittables.size(); i++ ){
-              if (hittables[i]->isEmissive()){continue;}
-              float t = hittables[i]->hit(r);
-              if(t > 0.001 && t < tmax){
-                  return true;
-              }
-          }
-          return false;
-      }
       std::shared_ptr<Hittable> SendRay(const Ray& r, float& t) const{
           float t_min = std::numeric_limits<double>::infinity();
           std::shared_ptr<Hittable> nearest;

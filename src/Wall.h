@@ -14,7 +14,7 @@
 class Wall : public Hittable{
     public:
     float width; //ray1
-    float lenght; //ray2
+    float length; //ray2
     Ray ray1;
     Ray ray2;
     std::string type;
@@ -22,7 +22,7 @@ class Wall : public Hittable{
     //Center --> vertex;
     Wall(float w, float l, Vector p, std::string pos, std::shared_ptr<Material> material): Hittable(p, material){
         width = w;
-        lenght = l;
+        length = l;
         center = p;
         if (pos == "floor"){
             ray1 = Ray(p,Vector(1,0,0));
@@ -47,7 +47,7 @@ class Wall : public Hittable{
         Vector intersec = r.getOrigin() + d * r.getDirection();
         float dis1 = std::abs(dot((intersec - ray1.getOrigin()),ray1.getDirection()) / (ray1.getDirection().length()));
         float dis2 = std::abs(dot((intersec - ray2.getOrigin()),ray2.getDirection()) / (ray2.getDirection().length()));
-        if(dis1 > lenght/2 || dis2 > width/2){
+        if(dis1 > length/2 || dis2 > width/2){
             return -1;
         }
         return d;
@@ -56,13 +56,10 @@ class Wall : public Hittable{
         return cross(ray1.getDirection(), ray2.getDirection());
     }
     Vector randomPoint(const Vector& p) const override{
-        auto rx = random_float(center.getX(), center.getX() + width);
-        auto ry = random_float(center.getY(), center.getY() + width);
-        auto rz = random_float(center.getZ(), center.getZ() + width);
-        auto xf = random_float(rx, lenght);
-        auto yf = random_float(ry, lenght);
-        auto zf = random_float(rz, lenght);
-        return Vector(xf, yf, zf);
+        auto r1 = random_float(0, width);
+        auto r2 = random_float(0, length);
+        auto final = center + (r1) * ray1.getDirection() + (r2) * ray2.getDirection();
+        return final;
     }
 //color = ((dis1 + dis2) % 2 == 0) ? Vector(0.9, 0.9, 0.9) : Vector(0.2, 0.2, 0.2);
 };

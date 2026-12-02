@@ -17,7 +17,6 @@
 #include <float.h>
 #include <memory>
 #include "Mate.h"
-
 Vector ray_color(const Ray& r, const HitList& list, Light& light, int depth) {
     if (depth <= 0){
         return Vector(0,0,0);
@@ -35,6 +34,7 @@ Vector ray_color(const Ray& r, const HitList& list, Light& light, int depth) {
     Vector intersec = r.getOrigin() + t * r.getDirection();
     auto normal = result->getNormal(intersec);
     Ray shadow = Ray(intersec, light.randomPoint(intersec) - intersec);
+    //Ray shadow = Ray(intersec, light.getPos() - intersec);
     auto material = (result->getMaterial());
     auto final = material->environment();
     final += light.getColor() * light.getIntensity() * material->shading(shadow.getDirection(), normal, -r.getDirection());
@@ -83,14 +83,23 @@ void gen_image(Image& img, const Camera& Cam){
     list.Add(light1.getForm());
     list.Add(sphere3);
     list.Add(wall1);
-    #pragma omp parallel for schedule(dynamic, 4)
+    int samples_per_pixel = 1;
+    #pragma omp parallel for schedule(dynamic, 6)
     for (int  j = 0 ; j < height ; j++){
         for (int i = 0; i < width; i++){
             auto pixel_center = Cam.pixel0() + (i * Cam.deltaU()) + (j * Cam.deltaV());
             auto ray_direction = pixel_center - Cam.CamerCenter();
-            Ray r(Cam.CamerCenter(), ray_direction);
-            auto pixel_color = ray_color(r, list, light1, 5);
-            write_color(pixel_color,img, i, j);
+            auto pixel_color = Vector(0,0,0);
+
+            for (int sample = 0; sample < samples_per_pixel; sample++) {
+                auto offset = Vector(random_float() - 0.5, random_float() - 0.5, 0);
+                auto pixel_sample = Cam.pixel0()
+                                    + ((i + offset.getX()) * Cam.deltaU())
+                                    + ((j + offset.getY()) * Cam.deltaV());
+                Ray r = Ray(Cam.CamerCenter() , pixel_sample - Cam.CamerCenter());
+                pixel_color += ray_color(r, list, light1, 5);
+                            }
+            write_color(pixel_color * (1.0/ samples_per_pixel),img, i, j);
         }
     }
 }
