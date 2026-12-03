@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <GLFW/glfw3.h>
 #include <iostream>
+#include "Camera.h"
 #include "Image.h"
 #include "CPU.h"
 #include "Vector.h"
@@ -42,10 +43,30 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height){
         glViewport(0, 0, width, height);
 }
 
-void processInput(GLFWwindow *window)
+void processInput(GLFWwindow *window, Camera& cam)
 {
     if(glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
+    const float cameraSpeed = 1.0f; // adjust accordingly
+    auto cameraFront = cam.direction;
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS){
+        cam.pos += cameraSpeed * cameraFront;
+        //cam.cameraTarget += cameraSpeed * cameraFront;;
+        cam.update();
+    }
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS){
+        cam.pos += -cameraSpeed * cameraFront;
+        //cam.cameraTarget += -cameraSpeed * cameraFront;;
+        cam.update();
+    }
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS){
+        cam.setPos(-unit_vector(cross(cameraFront, Vector(0,1,0))) * cameraSpeed);
+        cam.update();
+    }
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS){
+        cam.setPos(unit_vector(cross(cameraFront, Vector(0,1,0))) * cameraSpeed);
+        cam.update();
+    }
 }
 
 int main(){
@@ -168,13 +189,8 @@ int main(){
 
     const float radius = 35.0f;
     while(!glfwWindowShouldClose(window)){
-        float camX = Cam.getTarget().getX() + sin(glfwGetTime()) * radius;
-        float camZ = Cam.getTarget().getZ() + cos(glfwGetTime()) * radius;
-        Cam.setX(camX);
-        Cam.setZ(camZ);
-        Cam.update();
         gen_image(image1, Cam);
-        processInput(window);
+        processInput(window, Cam);
 
         glClearColor(0.9f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);

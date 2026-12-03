@@ -21,9 +21,11 @@ class Light{
     Light(const Vector& _pos, float _intensity):pos(_pos),intensity(_intensity){color = Vector(1,1,1);};
     Light(const Vector& _pos, float radius, const Vector& _color, float _intensity):pos(_pos),color(_color), intensity(_intensity){
         form = std::make_shared<Sphere>(_pos, radius, std::make_shared<Mate>(0.1,Vector(1,1,1), 0.05, 8, _color));
+        form->setEmissive();
         };
     Light(const Vector& _pos, float w, float l, std::string direc, Vector _color, float _intensity):pos(_pos),color(_color), intensity(_intensity){
         form = std::make_shared<Wall>(w, l, _pos, direc, std::make_shared<Mate>(0.1,Vector(1,1,1), 0.05, 8, _color));
+        form->setEmissive();
     }
     const Vector& getColor() const{
         return color;
@@ -34,8 +36,8 @@ class Light{
     float getIntensity() const{
         return intensity;
     }
-    std::shared_ptr<Hittable> getForm() const{
-        return form;
+    const Hittable* getForm() const{
+        return form.get();
     }
     Vector randomPoint(const Vector& p) const{
         return form->randomPoint(p);

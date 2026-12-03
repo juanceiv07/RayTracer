@@ -8,7 +8,6 @@
 
 class Camera{
     private:
-        Vector pos;
         float image_width;
         float image_height;
         float focal_len;
@@ -19,8 +18,11 @@ class Camera{
         Vector px_delta_u;
         Vector px_delta_v;
         Vector px00;
-        Vector cameraTarget;
+        Vector up;
     public:
+        Vector cameraTarget;
+        Vector pos;
+        Vector direction;
         Camera(const Vector& _pos, float f_len, float vh, float vw, float imw, float imh, const Vector& target){
             pos = _pos;
             focal_len = f_len;
@@ -34,10 +36,12 @@ class Camera{
         }
         void update(){
             auto cameraDirection = unit_vector(pos - cameraTarget);
+            direction = cameraDirection;
 
             auto cameraRight = unit_vector(cross(Vector(0, 1, 0), cameraDirection));
 
             auto cameraUp = cross(cameraDirection, cameraRight);
+            up = cameraUp;
 
             viewport_u = vw_w * cameraRight;
             viewport_v = vw_h * (-cameraUp);
@@ -50,6 +54,9 @@ class Camera{
         }
         Vector getTarget(){
             return cameraTarget;
+        }
+        Vector setTarget(const Vector& n){
+            cameraTarget = n;
         }
         Vector CamerCenter() const{
             return pos;
@@ -72,6 +79,11 @@ class Camera{
         void setZ(float z){
             pos[2] = z;
         }
+        void setPos(const Vector& v){
+            pos += v;
+            update();
+        }
+        Vector getUP(){return up;}
 };
 
 #endif

@@ -6,3 +6,4 @@ sh2.glsl
 test.glsl
 perf.data
 perf.data.old
+build-prof

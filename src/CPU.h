@@ -17,18 +17,18 @@
 #include <float.h>
 #include <memory>
 #include "Mate.h"
-Vector ray_color(const Ray& r, const HitList& list, Light& light, int depth) {
+Vector ray_color(const Ray& r, HitList& list, Light& light, int depth) {
     if (depth <= 0){
         return Vector(0,0,0);
     }
     float t;
-    std::shared_ptr<Hittable> result = list.SendRay(r, t);
+    const Hittable* result = list.SendRay(r, t);
     if(!(result)){
         Vector unit_direction = unit_vector(r.getDirection());
         auto a = 0.5*(-unit_direction.getY() + 1.0);
         return (1.0-a) * Vector(1.0, 1.0, 1.0) + a * Vector(0.1, 0.1, 1.0);
     }
-    if(result == light.getForm()){
+    if(result->isEmissive()){
         return light.getColor();
     }
     Vector intersec = r.getOrigin() + t * r.getDirection();
@@ -44,8 +44,8 @@ Vector ray_color(const Ray& r, const HitList& list, Light& light, int depth) {
     }
     float shadow_t;
     auto block = list.SendRay(shadow, shadow_t);
-    if(block && block != light.getForm()){
-         return 0.2 * final;
+    if(block && !block->isEmissive()){
+         final *= 0.2;
     }
     return final;
 }
@@ -62,8 +62,8 @@ void gen_image(Image& img, const Camera& Cam){
     HitList list = HitList();
     Vector p1 = Vector(0,-1,0);
     int a = std::numeric_limits<int>::max();
-
     auto mate1 = std::make_shared<Mate>(0.1,Vector(1,1,1), 0.05, 8, Vector(0.8,0.5,0));
+
     auto cera = std::make_shared<Mate>(0.1, Vector(1, 1, 1), 0.6,96, Vector(0,0,1));
     auto metal1 = std::make_shared<Metal>(2,Vector(0.5,0.5,0.5));
     auto mate2 = std::make_shared<Mate>(0.1,Vector(1,1,1), 0.1, 12, Vector(0.5,1,0.5));
@@ -80,11 +80,11 @@ void gen_image(Image& img, const Camera& Cam){
     list.Add(ground);
     list.Add(sphere1);
     list.Add(sphere2);
-    list.Add(light1.getForm());
+    list.Add(light1.form);
     list.Add(sphere3);
     list.Add(wall1);
     int samples_per_pixel = 1;
-    #pragma omp parallel for schedule(dynamic, 6)
+    #pragma omp parallel for schedule(dynamic, 4)
     for (int  j = 0 ; j < height ; j++){
         for (int i = 0; i < width; i++){
             auto pixel_center = Cam.pixel0() + (i * Cam.deltaU()) + (j * Cam.deltaV());
@@ -97,7 +97,7 @@ void gen_image(Image& img, const Camera& Cam){
                                     + ((i + offset.getX()) * Cam.deltaU())
                                     + ((j + offset.getY()) * Cam.deltaV());
                 Ray r = Ray(Cam.CamerCenter() , pixel_sample - Cam.CamerCenter());
-                pixel_color += ray_color(r, list, light1, 5);
+                pixel_color += ray_color(r, list, light1, 2);
                             }
             write_color(pixel_color * (1.0/ samples_per_pixel),img, i, j);
         }
