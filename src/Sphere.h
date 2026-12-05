@@ -14,7 +14,7 @@ class Sphere : public Hittable{
     private:
         float ratio;
     public:
-        Sphere(const Vector& _center, float _ratio, std::shared_ptr<Material> material): Hittable(_center + Vector(0, _ratio,0), material){
+        Sphere(const Vector& _center, float _ratio,  const Material* material): Hittable(_center + Vector(0, _ratio,0), material){
             ratio = _ratio;
         }
         float getRatio() const {

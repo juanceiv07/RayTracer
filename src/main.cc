@@ -250,9 +250,9 @@ int main(){
             Cam.update();
             gen_image(image1, Cam, samples);
         }else{
-            if(samples < 30  && deltaTime >= 1){
+            if(samples < 20 && deltaTime >= 1){
                 lastFrame = currentFrame;
-                samples += 15;
+                samples += 5;
                 gen_image(image1, Cam, samples);
             }
         }

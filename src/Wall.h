@@ -14,15 +14,15 @@
 class Wall : public Hittable{
     public:
     float width; //ray1
-    float length; //ray2
+    float height; //ray2
     Ray ray1;
     Ray ray2;
     std::string type;
     Vector center;
     //Center --> vertex;
-    Wall(float w, float l, Vector p, std::string pos, std::shared_ptr<Material> material): Hittable(p, material){
+    Wall(float w, float l, Vector p, std::string pos, const Material* material): Hittable(p, material){
         width = w;
-        length = l;
+        height = l;
         center = p;
         if (pos == "floor"){
             ray1 = Ray(p,Vector(1,0,0));
@@ -38,16 +38,16 @@ class Wall : public Hittable{
         }
     }
     float hit(const Ray& r) const override{
-        Vector plane_normal = cross(ray1.getDirection(), ray2.getDirection());
+        Vector plane_normal = getNormal(Vector());
         float den = (dot(r.getDirection(), plane_normal));
         if (den == 0){
             return -1;
         }
         float d = dot((center - r.getOrigin()), plane_normal)/(den);
         Vector intersec = r.getOrigin() + d * r.getDirection();
-        float dis1 = std::abs(dot((intersec - ray1.getOrigin()),ray1.getDirection()) / (ray1.getDirection().length()));
-        float dis2 = std::abs(dot((intersec - ray2.getOrigin()),ray2.getDirection()) / (ray2.getDirection().length()));
-        if(dis1 > length/2 || dis2 > width/2){
+        float dis1 = std::abs(dot((intersec - ray1.getOrigin()),unit_vector(ray1.getDirection())));
+        float dis2 = std::abs(dot((intersec - ray2.getOrigin()),unit_vector(ray2.getDirection())));
+        if(dis1 > width/2 || dis2 > height/2){
             return -1;
         }
         return d;
@@ -57,7 +57,7 @@ class Wall : public Hittable{
     }
     Vector randomPoint(const Vector& p) const override{
         auto r1 = random_float(0, width);
-        auto r2 = random_float(0, length);
+        auto r2 = random_float(0, height);
         auto final = center + (r1) * ray1.getDirection() + (r2) * ray2.getDirection();
         return final;
     }

@@ -17,7 +17,7 @@
 #include <float.h>
 #include <memory>
 #include "Mate.h"
-Vector ray_color(const Ray& r, HitList& list, Light& light, int depth) {
+Vector ray_color(const Ray& r, HitList& list, std::vector<Light>& light_list, int depth) {
     if (depth <= 0){
         return Vector(0,0,0);
     }
@@ -28,25 +28,26 @@ Vector ray_color(const Ray& r, HitList& list, Light& light, int depth) {
         auto a = 0.5*(-unit_direction.getY() + 1.0);
         return (1.0-a) * Vector(1.0, 1.0, 1.0) + a * Vector(0.1, 0.1, 1.0);
     }
+    auto material = (result->getMaterial());
     if(result->isEmissive()){
-        return light.getColor();
+        return Vector(1,1,1);
     }
     Vector intersec = r.getOrigin() + t * r.getDirection();
     auto normal = result->getNormal(intersec);
     //Ray shadow = Ray(intersec, light.getPos() - intersec);
-    auto material = (result->getMaterial());
     auto final = material->environment();
-
-    Ray shadow = Ray(intersec, light.randomPoint(intersec) - intersec);
-    final += light.getColor() * light.getIntensity() * material->shading(shadow.getDirection(), normal, -r.getDirection());
+    for(const auto& light : light_list){
+        Ray shadow = Ray(intersec, light.randomPoint(intersec) - intersec);
+        final += light.getColor() * light.getIntensity() * material->shading(shadow.getDirection(), normal, -r.getDirection());
+        float shadow_t = 0;
+        auto block = list.SendRay(shadow, shadow_t);
+        if(block && !block->isEmissive()){
+                final *= 0.2;
+        }
+    }
     Ray scattered;
     if (material->scatter(r, normal, intersec, scattered)){
-        return final * ray_color(scattered, list, light, depth -1);
-    }
-    float shadow_t;
-    auto block = list.SendRay(shadow, shadow_t);
-    if(block && !block->isEmissive()){
-         final *= 0.2;
+        final += ray_color(scattered, list, light_list, depth -1);
     }
     return final;
 }
@@ -57,8 +58,8 @@ void gen_image(Image& img, const Camera& Cam, int samples){
     int height = img.getHeight();
 
     std::vector<Light> light_list;
-    Light light1 = Light(Vector(0,5,-10), 1, Vector(1,1,1), 100);
-    Light light2 = Light(Vector(-2,10,-15), 2 , Vector(1,1,1), 100);
+    Light light1 = Light(Vector(8,5,-18), 1, Vector(1,1,1), 100);
+    Light light2 = Light(Vector(-15,4,-8), 2 , Vector(1,1,1), 100);
     light_list.push_back(light1);
     light_list.push_back(light2);
 
@@ -73,12 +74,13 @@ void gen_image(Image& img, const Camera& Cam, int samples){
     auto metal2 = std::make_shared<Metal>(4,Vector(0.2,0.2,0.6));
 
 
-    auto ground = std::make_shared<Wall>(a, a, p1, "floor", mate1);
+    auto ground = std::make_shared<Wall>(a, a, p1, "floor", mate1.get());
     auto ground_center = ground->getCenter();
-    auto sphere1 = std::make_shared<Sphere>(Vector(5, ground_center.getY(), -10), 1, cera);
-    auto sphere2 = std::make_shared<Sphere>(Vector(-10, ground_center.getY(), -20), 4, metal1);
-    auto sphere3 = std::make_shared<Sphere>(Vector(-3, ground_center.getY(), -8), 1, mate2);
-    auto wall1 =  std::make_shared<Wall>(10,20,Vector(-2,0,-30),"front",cera);
+    auto sphere1 = std::make_shared<Sphere>(Vector(5, ground_center.getY(), -10), 1, cera.get());
+    auto sphere2 = std::make_shared<Sphere>(Vector(-10, ground_center.getY(), -20), 4, metal1.get());
+    auto sphere3 = std::make_shared<Sphere>(Vector(-3, ground_center.getY(), -8), 1, mate2.get());
+    auto wall1 =  std::make_shared<Wall>(20,15,Vector(5,ground_center.getY() + 10,-15),"front",cera.get());
+    auto wall2 = std::make_shared<Wall>(10,50,Vector(20,ground_center.getY() + 5,-20),"side",metal1.get());
 
     list.Add(ground);
     list.Add(sphere1);
@@ -86,6 +88,8 @@ void gen_image(Image& img, const Camera& Cam, int samples){
     list.Add(light1.form);
     list.Add(sphere3);
     list.Add(wall1);
+    list.Add(light2.form);
+    list.Add(wall2);
     int samples_per_pixel = samples;
     #pragma omp parallel for schedule(dynamic, 4)
     for (int  j = 0 ; j < height ; j++){
@@ -100,7 +104,7 @@ void gen_image(Image& img, const Camera& Cam, int samples){
                                     + ((i + offset.getX()) * Cam.deltaU())
                                     + ((j + offset.getY()) * Cam.deltaV());
                 Ray r = Ray(Cam.pos , pixel_sample - Cam.pos);
-                pixel_color += ray_color(r, list, light1, 2);
+                pixel_color += ray_color(r, list, light_list, 3);
                             }
             write_color(pixel_color * (1.0/ samples_per_pixel),img, i, j);
         }

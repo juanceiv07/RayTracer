@@ -25,7 +25,7 @@ class HitList{
           const Hittable* nearest = nullptr;
           for(const auto& h : hittables){
               float t = h->hit(r);
-              if(t_min > 0.001 && t > 0.001 && t < t_min){
+              if(t_min > 0.00001 && t > 0.00001 && t < t_min){
                   t_min = t;
                   nearest = h.get();
               }
