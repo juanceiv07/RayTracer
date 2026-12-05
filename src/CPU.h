@@ -33,14 +33,15 @@ Vector ray_color(const Ray& r, HitList& list, Light& light, int depth) {
     }
     Vector intersec = r.getOrigin() + t * r.getDirection();
     auto normal = result->getNormal(intersec);
-    Ray shadow = Ray(intersec, light.randomPoint(intersec) - intersec);
     //Ray shadow = Ray(intersec, light.getPos() - intersec);
     auto material = (result->getMaterial());
     auto final = material->environment();
+
+    Ray shadow = Ray(intersec, light.randomPoint(intersec) - intersec);
     final += light.getColor() * light.getIntensity() * material->shading(shadow.getDirection(), normal, -r.getDirection());
     Ray scattered;
     if (material->scatter(r, normal, intersec, scattered)){
-        return final *  ray_color(scattered, list, light, depth -1);
+        return final * ray_color(scattered, list, light, depth -1);
     }
     float shadow_t;
     auto block = list.SendRay(shadow, shadow_t);
@@ -50,14 +51,16 @@ Vector ray_color(const Ray& r, HitList& list, Light& light, int depth) {
     return final;
 }
 
-void gen_image(Image& img, const Camera& Cam){
+void gen_image(Image& img, const Camera& Cam, int samples){
 
     int width = img.getWidth();
     int height = img.getHeight();
 
-
+    std::vector<Light> light_list;
     Light light1 = Light(Vector(0,5,-10), 1, Vector(1,1,1), 100);
-    Light light2 = Light(Vector(-2,10,-15), 10 ,10 , "floor", Vector(1,1,1), 100);
+    Light light2 = Light(Vector(-2,10,-15), 2 , Vector(1,1,1), 100);
+    light_list.push_back(light1);
+    light_list.push_back(light2);
 
     HitList list = HitList();
     Vector p1 = Vector(0,-1,0);
@@ -83,12 +86,12 @@ void gen_image(Image& img, const Camera& Cam){
     list.Add(light1.form);
     list.Add(sphere3);
     list.Add(wall1);
-    int samples_per_pixel = 1;
+    int samples_per_pixel = samples;
     #pragma omp parallel for schedule(dynamic, 4)
     for (int  j = 0 ; j < height ; j++){
         for (int i = 0; i < width; i++){
             auto pixel_center = Cam.pixel0() + (i * Cam.deltaU()) + (j * Cam.deltaV());
-            auto ray_direction = pixel_center - Cam.CamerCenter();
+            auto ray_direction = pixel_center - Cam.pos;
             auto pixel_color = Vector(0,0,0);
 
             for (int sample = 0; sample < samples_per_pixel; sample++) {
@@ -96,7 +99,7 @@ void gen_image(Image& img, const Camera& Cam){
                 auto pixel_sample = Cam.pixel0()
                                     + ((i + offset.getX()) * Cam.deltaU())
                                     + ((j + offset.getY()) * Cam.deltaV());
-                Ray r = Ray(Cam.CamerCenter() , pixel_sample - Cam.CamerCenter());
+                Ray r = Ray(Cam.pos , pixel_sample - Cam.pos);
                 pixel_color += ray_color(r, list, light1, 2);
                             }
             write_color(pixel_color * (1.0/ samples_per_pixel),img, i, j);

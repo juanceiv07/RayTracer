@@ -38,19 +38,19 @@ const char *fragmentShaderSource = "#version 330 core\n"
     "    //FragColor = vec4(0.8, 0.0, 0.8, 0.5);\n"
     "}\0";
 
-int width = 1000;
-int height = 600;
+int width_window = 1000;
+int height_window = 600;
 bool firstMouse = true;
-double lastX = width / 2.0, lastY = height/ 2.0;
-double yaw = 0.0;
+double lastX = width_window / 2.0, lastY = height_window/ 2.0;
+double yaw = -90;
 double pitch = 0.0;
-Vector cameraFront;
+Vector cameraFront = Vector(0,0,-1);
+bool changed = false;
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height){
         glViewport(0, 0, width, height);
 }
 
-bool changed = false;
 void processInput(GLFWwindow *window, Camera& cam)
 {
     if(glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
@@ -77,6 +77,16 @@ void processInput(GLFWwindow *window, Camera& cam)
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS){
         cam.pos += (unit_vector(cross(cameraFront, cam.cameraUp)) * cameraSpeed);
         cam.cameraTarget += (unit_vector(cross(cameraFront, cam.cameraUp)) * cameraSpeed);
+        cam.update();
+        changed = true;
+    }
+    if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS){
+        cam.pos += cameraSpeed * Vector(0,1,0);
+        cam.update();
+        changed = true;
+    }
+    if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS){
+        cam.pos += -cameraSpeed * Vector(0,1,0);
         cam.update();
         changed = true;
     }
@@ -114,21 +124,18 @@ void mouse_callback(GLFWwindow* window, double xposIn, double yposIn){
 
 int main(){
     auto aspect_ratio = 16.0 / 9.0;
-    int width_i = 720; //max 1 sample per frame in move is 720
+    int width_i = 720; //max resolution for 1 sample per frame in move is 720
     int height_i= std::max(int(width_i/aspect_ratio),1);
-
-    auto viewport_height = 2.0;
-    auto viewport_width  = viewport_height * (double(width_i) / height_i);
-    Camera Cam = Camera(Vector(0,0,0), 2, viewport_height, viewport_width, width_i, height_i, Vector(0, 0, -1));
+    Camera Cam = Camera(Vector(0,0,0), 2, width_i, height_i, Vector(0, 0, -1));
 
     Image image1 = Image(width_i, height_i);
-    gen_image(image1, Cam);
+    gen_image(image1, Cam, 1);
 
     glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3); //versions for opengl
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-    GLFWwindow* window = glfwCreateWindow(width, height, "Ray Tracer", NULL, NULL);
+    GLFWwindow* window = glfwCreateWindow(width_window, height_window, "Ray Tracer", NULL, NULL);
     if (window == NULL){
         glfwTerminate();
         return -1;
@@ -138,7 +145,7 @@ int main(){
         std::cout <<"No glad"<< std::endl;
         return -1;
     }
-    glViewport(0, 0, width, height);
+    glViewport(0, 0, width_window, height_window);
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
     unsigned int vertexShader;
@@ -214,12 +221,10 @@ int main(){
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     // load and generate the texture
-    int width2 = image1.getWidth();
-    int height2 = image1.getHeight();
     auto data = image1.data();
     if (data)
     {
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_BGRA, width2, height2, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_BGRA, image1.width, image1.height, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
         glGenerateMipmap(GL_TEXTURE_2D);
     }
     else
@@ -229,19 +234,34 @@ int main(){
 
     glfwSetCursorPosCallback(window, mouse_callback);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    int samples = 1;
+
+    float deltaTime = 0.0f;	// Time between current frame and last frame
+    float lastFrame = 0.0f;
 
     while(!glfwWindowShouldClose(window)){
+        float currentFrame = glfwGetTime();
+        deltaTime = currentFrame - lastFrame;
         processInput(window, Cam);
         if(changed){
+            lastFrame = currentFrame;
             Cam.cameraTarget = Cam.pos + cameraFront;
+            samples = 1;
             Cam.update();
-            gen_image(image1, Cam);
+            gen_image(image1, Cam, samples);
+        }else{
+            if(samples < 30  && deltaTime >= 1){
+                lastFrame = currentFrame;
+                samples += 15;
+                gen_image(image1, Cam, samples);
+            }
         }
+        changed = false;
 
         glClearColor(0.9f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
         glBindTexture(GL_TEXTURE_2D, texture);
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width2, height2, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, image1.data());
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, image1.width, image1.height, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, image1.data());
         glUseProgram(shaderProgram);
         glBindVertexArray(VAO);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);

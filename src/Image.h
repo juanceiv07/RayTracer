@@ -19,6 +19,11 @@ class Image{
         px_[i+2] = b;
 
     }
+    void setSize(int w, int h){
+        width = w;
+        height = h;
+        px_ = std::vector<uint8_t>(size_t(width) * height * 4, 255);
+    }
     const uint8_t* data(){ return px_.data(); }
 
 };

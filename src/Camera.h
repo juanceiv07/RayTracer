@@ -8,26 +8,22 @@
 
 class Camera{
     private:
-        float image_width;
-        float image_height;
         float focal_len;
-        float vw_h;
-        float vw_w;
         Vector viewport_u;
         Vector viewport_v;
         Vector px_delta_u;
         Vector px_delta_v;
         Vector px00;
     public:
+        float image_width;
+        float image_height;
         Vector cameraTarget;
         Vector pos;
         Vector cameraDirection;
         Vector cameraUp;
-        Camera(const Vector& _pos, float f_len, float vh, float vw, float imw, float imh, const Vector& target){
+        Camera(const Vector& _pos, float f_len, float imw, float imh, const Vector& target){
             pos = _pos;
             focal_len = f_len;
-            vw_h = vh;
-            vw_w = vw;
             image_height = imh;
             image_width = imw;
             cameraTarget = target;
@@ -40,9 +36,11 @@ class Camera{
             auto cameraRight = unit_vector(cross(Vector(0, 1, 0), cameraDirection));
 
             cameraUp = cross(cameraDirection, cameraRight);
+            auto viewport_height = 2.0;
+            auto viewport_width  = viewport_height * (double(image_width) / image_height);
 
-            viewport_u = vw_w * cameraRight;
-            viewport_v = vw_h * (-cameraUp);
+            viewport_u = viewport_width * cameraRight;
+            viewport_v = viewport_height * (-cameraUp);
 
             px_delta_u = viewport_u / image_width;
             px_delta_v = viewport_v / image_height;
@@ -50,14 +48,10 @@ class Camera{
             px00 = viewport_upper_left + 0.5 * (px_delta_u + px_delta_v);
 
         }
-        Vector getTarget(){
-            return cameraTarget;
-        }
-        Vector setTarget(const Vector& n){
-            cameraTarget = n;
-        }
-        Vector CamerCenter() const{
-            return pos;
+        Vector setTarget(Vector& n){
+            if((pos - n).length_squared() > 0){
+                cameraTarget = n;
+            }
         }
         Vector pixel0() const{
             return px00;
@@ -67,19 +61,6 @@ class Camera{
         }
         Vector deltaV() const{
             return px_delta_v;
-        }
-        void setX(float x){
-            pos[0] = x;
-        }
-        void setY(float y){
-            pos[1] = y;
-        }
-        void setZ(float z){
-            pos[2] = z;
-        }
-        void setPos(const Vector& v){
-            pos += v;
-            update();
         }
 };
 
