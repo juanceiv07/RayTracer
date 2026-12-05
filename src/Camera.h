@@ -18,11 +18,11 @@ class Camera{
         Vector px_delta_u;
         Vector px_delta_v;
         Vector px00;
-        Vector up;
     public:
         Vector cameraTarget;
         Vector pos;
-        Vector direction;
+        Vector cameraDirection;
+        Vector cameraUp;
         Camera(const Vector& _pos, float f_len, float vh, float vw, float imw, float imh, const Vector& target){
             pos = _pos;
             focal_len = f_len;
@@ -35,13 +35,11 @@ class Camera{
 
         }
         void update(){
-            auto cameraDirection = unit_vector(pos - cameraTarget);
-            direction = cameraDirection;
+            cameraDirection = unit_vector(pos - cameraTarget);
 
             auto cameraRight = unit_vector(cross(Vector(0, 1, 0), cameraDirection));
 
-            auto cameraUp = cross(cameraDirection, cameraRight);
-            up = cameraUp;
+            cameraUp = cross(cameraDirection, cameraRight);
 
             viewport_u = vw_w * cameraRight;
             viewport_v = vw_h * (-cameraUp);
@@ -83,7 +81,6 @@ class Camera{
             pos += v;
             update();
         }
-        Vector getUP(){return up;}
 };
 
 #endif

@@ -1,3 +1,4 @@
+#include <cmath>
 #include <glad/glad.h>
 
 #include <GL/glext.h>
@@ -9,7 +10,6 @@
 #include "Image.h"
 #include "CPU.h"
 #include "Vector.h"
-
 
 const char *vertexShaderSource = "#version 330 core\n"
     "layout (location = 0) in vec3 aPos;\n"
@@ -38,35 +38,78 @@ const char *fragmentShaderSource = "#version 330 core\n"
     "    //FragColor = vec4(0.8, 0.0, 0.8, 0.5);\n"
     "}\0";
 
+int width = 1000;
+int height = 600;
+bool firstMouse = true;
+double lastX = width / 2.0, lastY = height/ 2.0;
+double yaw = 0.0;
+double pitch = 0.0;
+Vector cameraFront;
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height){
         glViewport(0, 0, width, height);
 }
 
+bool changed = false;
 void processInput(GLFWwindow *window, Camera& cam)
 {
     if(glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
     const float cameraSpeed = 1.0f; // adjust accordingly
-    auto cameraFront = cam.direction;
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS){
         cam.pos += cameraSpeed * cameraFront;
-        //cam.cameraTarget += cameraSpeed * cameraFront;;
+        cam.cameraTarget += cameraSpeed * (-cam.cameraDirection);
         cam.update();
+        changed = true;
     }
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS){
         cam.pos += -cameraSpeed * cameraFront;
-        //cam.cameraTarget += -cameraSpeed * cameraFront;;
+        cam.cameraTarget += -cameraSpeed * (-cam.cameraDirection);
         cam.update();
+        changed = true;
     }
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS){
-        cam.setPos(-unit_vector(cross(cameraFront, Vector(0,1,0))) * cameraSpeed);
+        cam.pos += (-unit_vector(cross(cameraFront, cam.cameraUp)) * cameraSpeed);
+        cam.cameraTarget += (-unit_vector(cross(cameraFront, cam.cameraUp)) * cameraSpeed);
         cam.update();
+        changed = true;
     }
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS){
-        cam.setPos(unit_vector(cross(cameraFront, Vector(0,1,0))) * cameraSpeed);
+        cam.pos += (unit_vector(cross(cameraFront, cam.cameraUp)) * cameraSpeed);
+        cam.cameraTarget += (unit_vector(cross(cameraFront, cam.cameraUp)) * cameraSpeed);
         cam.update();
+        changed = true;
     }
+}
+void mouse_callback(GLFWwindow* window, double xposIn, double yposIn){
+    changed = true;
+    float posX = static_cast<float>(xposIn);
+    float posY = static_cast<float>(yposIn);
+    if (firstMouse) // initially set to true
+    {
+        lastX = posX;
+        lastY = posY;
+        firstMouse = false;
+    }
+    float xoffset = posX - lastX;
+    float yoffset = lastY - posY;
+    lastX = posX;
+    lastY = posY;
+
+    const float sensitivity = 0.1f;
+    xoffset *= sensitivity;
+    yoffset *= sensitivity;
+    yaw   += xoffset;
+    pitch += yoffset;
+
+    if(pitch > 89.0f)
+      pitch =  89.0f;
+    if(pitch < -89.0f)
+      pitch = -89.0f;
+    auto x = cos(yaw * M_PI/180) * cos(pitch*M_PI/180);
+    auto y = sin(pitch*M_PI/180);
+    auto z = sin(yaw*M_PI/180) * cos(pitch * M_PI/180);
+    cameraFront = unit_vector(Vector(x, y, z));
 }
 
 int main(){
@@ -76,13 +119,11 @@ int main(){
 
     auto viewport_height = 2.0;
     auto viewport_width  = viewport_height * (double(width_i) / height_i);
-    Camera Cam = Camera(Vector(0,2,10), 2, viewport_height, viewport_width, width_i, height_i, Vector(0, 0, -10));
+    Camera Cam = Camera(Vector(0,0,0), 2, viewport_height, viewport_width, width_i, height_i, Vector(0, 0, -1));
 
     Image image1 = Image(width_i, height_i);
     gen_image(image1, Cam);
 
-    int width = 1000;
-    int height = 600;
     glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3); //versions for opengl
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
@@ -186,11 +227,16 @@ int main(){
         std::cout << "Failed to load texture" << std::endl;
     }
 
+    glfwSetCursorPosCallback(window, mouse_callback);
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
-    const float radius = 35.0f;
     while(!glfwWindowShouldClose(window)){
-        gen_image(image1, Cam);
         processInput(window, Cam);
+        if(changed){
+            Cam.cameraTarget = Cam.pos + cameraFront;
+            Cam.update();
+            gen_image(image1, Cam);
+        }
 
         glClearColor(0.9f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
@@ -200,8 +246,8 @@ int main(){
         glBindVertexArray(VAO);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
-        glfwSwapBuffers(window);
         glfwPollEvents();
+        glfwSwapBuffers(window);
     }
     glDeleteVertexArrays(1, &VAO);
     glDeleteBuffers(1, &VBO);
