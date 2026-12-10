@@ -38,14 +38,15 @@ const char *fragmentShaderSource = "#version 330 core\n"
     "    //FragColor = vec4(0.8, 0.0, 0.8, 0.5);\n"
     "}\0";
 
-int width_window = 1000;
-int height_window = 600;
+int width_window = 1800;
+int height_window = 1000;
 bool firstMouse = true;
 double lastX = width_window / 2.0, lastY = height_window/ 2.0;
 double yaw = -90;
 double pitch = 0.0;
 Vector cameraFront = Vector(0,0,-1);
 bool changed = false;
+bool menu = false;
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height){
         glViewport(0, 0, width, height);
@@ -92,6 +93,9 @@ void processInput(GLFWwindow *window, Camera& cam)
     }
 }
 void mouse_callback(GLFWwindow* window, double xposIn, double yposIn){
+    if (menu){
+        return;
+    }
     changed = true;
     float posX = static_cast<float>(xposIn);
     float posY = static_cast<float>(yposIn);
@@ -120,6 +124,18 @@ void mouse_callback(GLFWwindow* window, double xposIn, double yposIn){
     auto y = sin(pitch*M_PI/180);
     auto z = sin(yaw*M_PI/180) * cos(pitch * M_PI/180);
     cameraFront = unit_vector(Vector(x, y, z));
+}
+void mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
+{
+    if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS)
+        if(glfwGetInputMode(window, GLFW_CURSOR) == GLFW_CURSOR_NORMAL){
+            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+            menu = false;
+        }else{
+            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+            menu = true;
+            firstMouse = true;
+        }
 }
 
 int main(){
@@ -233,6 +249,7 @@ int main(){
     }
 
     glfwSetCursorPosCallback(window, mouse_callback);
+    glfwSetMouseButtonCallback(window, mouse_button_callback);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     int samples = 1;
 
