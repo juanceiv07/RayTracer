@@ -3,6 +3,9 @@
 
 #include "Ray.h"
 #include "Vector.h"
+#include <memory>
+#include <vector>
+
 class Material{
     public:
         Vector color;
@@ -12,6 +15,8 @@ class Material{
         Vector getColor(){
             return color;
         }
-        virtual bool scatter(const Ray& r, const Vector& normal, const Vector& intersec, Ray& scattered) const = 0;
+        virtual bool scatter(const Ray& r, const Vector& normal, const Vector& intersec, Ray& scattered) const {return false;};
+        virtual ~Material() = default;
+        virtual std::unique_ptr<Material> clone() const = 0;
 };
 #endif

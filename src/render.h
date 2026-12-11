@@ -129,7 +129,8 @@ void mouse_callback(GLFWwindow* window, double xposIn, double yposIn){
 }
 void mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
 {
-    if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS)
+    if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS){
+
         if(glfwGetInputMode(window, GLFW_CURSOR) == GLFW_CURSOR_NORMAL){
             glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
             menu = false;
@@ -138,6 +139,7 @@ void mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
             menu = true;
             firstMouse = true;
         }
+    }
     if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS){
         if(menu){
             double xpos, ypos;
@@ -148,7 +150,6 @@ void mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
 }
 
 int render(Scene& current_scene){
-    
     Image image1 = Image(current_scene.Cam.image_width, current_scene.Cam.image_height);
     gen_image(image1, current_scene, 1);
 

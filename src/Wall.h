@@ -61,7 +61,6 @@ class Wall : public Hittable{
         auto final = center + (r1) * ray1.getDirection() + (r2) * ray2.getDirection();
         return final;
     }
-//color = ((dis1 + dis2) % 2 == 0) ? Vector(0.9, 0.9, 0.9) : Vector(0.2, 0.2, 0.2);
 };
 
 

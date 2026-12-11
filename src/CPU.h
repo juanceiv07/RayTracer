@@ -29,14 +29,16 @@ Vector ray_color(const Ray& r, HitList& list, std::vector<Light>& light_list, in
         auto a = 0.5*(-unit_direction.getY() + 1.0);
         return (1.0-a) * Vector(1.0, 1.0, 1.0) + a * Vector(0.1, 0.1, 1.0);
     }
+    
     auto material = (result->getMaterial());
     if(result->isEmissive()){
         return Vector(1,1,1);
     }
+
     Vector intersec = r.getOrigin() + t * r.getDirection();
     auto normal = result->getNormal(intersec);
-    //Ray shadow = Ray(intersec, light.getPos() - intersec);
     auto final = material->environment();
+
     for(const auto& light : light_list){
         Ray shadow = Ray(intersec, light.randomPoint(intersec) - intersec);
         final += light.getColor() * light.getIntensity() * material->shading(shadow.getDirection(), normal, -r.getDirection());
@@ -46,6 +48,7 @@ Vector ray_color(const Ray& r, HitList& list, std::vector<Light>& light_list, in
                 final *= 0.2;
         }
     }
+
     Ray scattered;
     if (material->scatter(r, normal, intersec, scattered)){
         final += ray_color(scattered, list, light_list, depth -1);
@@ -66,10 +69,7 @@ void gen_image(Image& img, Scene& scene, int samples){
     #pragma omp parallel for schedule(dynamic, 4)
     for (int  j = 0 ; j < height ; j++){
         for (int i = 0; i < width; i++){
-            auto pixel_center = Cam.pixel0() + (i * Cam.deltaU()) + (j * Cam.deltaV());
-            auto ray_direction = pixel_center - Cam.pos;
             auto pixel_color = Vector(0,0,0);
-
             for (int sample = 0; sample < samples_per_pixel; sample++) {
                 auto offset = Vector(random_float() - 0.5, random_float() - 0.5, 0);
                 auto pixel_sample = Cam.pixel0()

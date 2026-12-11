@@ -21,7 +21,7 @@ class Camera{
         Vector pos;
         Vector cameraDirection;
         Vector cameraUp;
-        Camera() : pos(Vector(0,0,0)), focal_len(1), image_width(800), image_height(600), cameraTarget(Vector(0,0,-1)){
+        Camera() : pos(Vector(0,0,0)), focal_len(1), image_width(720), image_height(405), cameraTarget(Vector(0,0,-1)){
             update();
         }
         Camera(const Vector& _pos, float f_len, float imw, float imh, const Vector& target){
@@ -51,7 +51,7 @@ class Camera{
             px00 = viewport_upper_left + 0.5 * (px_delta_u + px_delta_v);
 
         }
-        Vector setTarget(Vector& n){
+        void setTarget(Vector& n){
             if((pos - n).length_squared() > 0){
                 cameraTarget = n;
             }

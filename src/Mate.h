@@ -20,11 +20,11 @@ class Mate : public Material{
         shiness= _shiness;
         color = _color;
     };
+    std::unique_ptr<Material> clone() const override {
+        return std::make_unique<Mate>(*this);     
+    }
     Vector environment() const override{
         return color * ka;
-    }
-    bool scatter(const Ray& r, const Vector& normal, const Vector& intersec, Ray& scattered)const override{
-        return false;
     }
     Vector shading(const Vector& to_light, const Vector& normal, const Vector&v) const override{
         auto d = to_light.length_squared();

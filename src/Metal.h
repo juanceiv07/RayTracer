@@ -15,6 +15,9 @@ class Metal: public Material{
     Vector environment() const override{
         return color * ka;
     }
+    std::unique_ptr<Material> clone() const override {
+        return std::make_unique<Metal>(*this);     
+    }
     bool scatter(const Ray& r, const Vector& normal, const Vector& intersec, Ray& scattered) const override{
         auto reflected = reflect(r.getDirection(), normal);
         scattered = Ray(intersec, reflected);
