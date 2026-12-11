@@ -21,6 +21,9 @@ class Camera{
         Vector pos;
         Vector cameraDirection;
         Vector cameraUp;
+        Camera() : pos(Vector(0,0,0)), focal_len(1), image_width(800), image_height(600), cameraTarget(Vector(0,0,-1)){
+            update();
+        }
         Camera(const Vector& _pos, float f_len, float imw, float imh, const Vector& target){
             pos = _pos;
             focal_len = f_len;

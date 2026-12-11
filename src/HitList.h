@@ -20,6 +20,7 @@ class HitList{
       void Add(std::shared_ptr<Hittable> object){
           hittables.push_back(object);
       }
+      
       const Hittable* SendRay(const Ray& r, float& t) const{
           float t_min = std::numeric_limits<double>::infinity();
           const Hittable* nearest = nullptr;

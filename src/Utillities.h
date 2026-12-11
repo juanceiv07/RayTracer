@@ -15,5 +15,4 @@ inline float random_float(double min, double max) {
 }
 
 
-
 #endif

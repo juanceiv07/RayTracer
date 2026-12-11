@@ -20,7 +20,7 @@ class Wall : public Hittable{
     std::string type;
     Vector center;
     //Center --> vertex;
-    Wall(float w, float l, Vector p, std::string pos, const Material* material): Hittable(p, material){
+    Wall(float w, float l, Vector p, std::string pos, const std::shared_ptr<const Material>& material): Hittable(p, material){
         width = w;
         height = l;
         center = p;

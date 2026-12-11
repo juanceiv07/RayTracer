@@ -17,6 +17,7 @@
 #include <float.h>
 #include <memory>
 #include "Mate.h"
+#include "Scene.h"
 Vector ray_color(const Ray& r, HitList& list, std::vector<Light>& light_list, int depth) {
     if (depth <= 0){
         return Vector(0,0,0);
@@ -52,45 +53,16 @@ Vector ray_color(const Ray& r, HitList& list, std::vector<Light>& light_list, in
     return final;
 }
 
-void gen_image(Image& img, const Camera& Cam, int samples){
+void gen_image(Image& img, Scene& scene, int samples){
 
     int width = img.getWidth();
     int height = img.getHeight();
 
-    std::vector<Light> light_list;
-    Light light1 = Light(Vector(8,5,-18), 1, Vector(1,1,1), 100);
-    Light light2 = Light(Vector(-15,4,-8), 2 , Vector(1,1,1), 100);
-    light_list.push_back(light1);
-    light_list.push_back(light2);
-
-    HitList list = HitList();
-    Vector p1 = Vector(0,-1,0);
-    int a = std::numeric_limits<int>::max();
-    auto mate1 = std::make_shared<Mate>(0.1,Vector(1,1,1), 0.05, 8, Vector(0.8,0.5,0));
-
-    auto cera = std::make_shared<Mate>(0.1, Vector(1, 1, 1), 0.6,96, Vector(0,0,1));
-    auto metal1 = std::make_shared<Metal>(2,Vector(0.5,0.5,0.5));
-    auto mate2 = std::make_shared<Mate>(0.1,Vector(1,1,1), 0.1, 12, Vector(0.5,1,0.5));
-    auto metal2 = std::make_shared<Metal>(4,Vector(0.2,0.2,0.6));
-
-
-    auto ground = std::make_shared<Wall>(a, a, p1, "floor", mate1.get());
-    auto ground_center = ground->getCenter();
-    auto sphere1 = std::make_shared<Sphere>(Vector(5, ground_center.getY(), -10), 1, cera.get());
-    auto sphere2 = std::make_shared<Sphere>(Vector(-10, ground_center.getY(), -20), 4, metal1.get());
-    auto sphere3 = std::make_shared<Sphere>(Vector(-3, ground_center.getY(), -8), 1, mate2.get());
-    auto wall1 =  std::make_shared<Wall>(20,15,Vector(5,ground_center.getY() + 10,-15),"front",cera.get());
-    auto wall2 = std::make_shared<Wall>(10,50,Vector(20,ground_center.getY() + 5,-20),"side",metal1.get());
-
-    list.Add(ground);
-    list.Add(sphere1);
-    list.Add(sphere2);
-    list.Add(light1.form);
-    list.Add(sphere3);
-    list.Add(wall1);
-    list.Add(light2.form);
-    list.Add(wall2);
+    auto list = scene.list;
+    auto light_list = scene.getLights();
+    Camera Cam = scene.Cam;
     int samples_per_pixel = samples;
+
     #pragma omp parallel for schedule(dynamic, 4)
     for (int  j = 0 ; j < height ; j++){
         for (int i = 0; i < width; i++){
