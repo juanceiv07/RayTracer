@@ -38,10 +38,20 @@ find_package(OpenMP REQUIRED COMPONENTS CXX)
 add_executable(Rayt
     src/main.cc
     src/glad.c
+    dependencies/imgui/imgui_impl_glfw.cpp
+    dependencies/imgui/imgui_impl_opengl3.cpp
+    dependencies/imgui/imgui_demo.cpp
+    dependencies/imgui/imgui_draw.cpp
+    dependencies/imgui/imgui_tables.cpp
+    dependencies/imgui/imgui_widgets.cpp
+    dependencies/imgui/imgui.cpp
 )
 
 target_include_directories(imgui PUBLIC ${imgui_external_SOURCE_DIR})
-target_include_directories(Rayt PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/include)
+target_include_directories(Rayt PRIVATE 
+    ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/dependencies
+    )
 target_link_libraries(Rayt
     glfw
     OpenGL::GL

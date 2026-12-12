@@ -12,6 +12,10 @@
 #include "CPU.h"
 #include "Vector.h"
 #include "Scene.h"
+#include "imgui/imgui.h"
+#include "imgui/imgui_impl_glfw.h"
+#include "imgui/imgui_impl_opengl3.h"
+//#include "imgui/imgui_impl_opengl3_loader.h" --> segment fault
 
 const char *vertexShaderSource = "#version 330 core\n"
     "layout (location = 0) in vec3 aPos;\n"
@@ -263,7 +267,13 @@ int render(Scene& current_scene){
 
     float deltaTime = 0.0f;	// Time between current frame and last frame
     float lastFrame = 0.0f;
-    // ImGUI
+    //ImGUI
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO &io = ImGui::GetIO();
+    ImGui_ImplGlfw_InitForOpenGL(window, true);
+    ImGui_ImplOpenGL3_Init("#version 330");
+    ImGui::StyleColorsDark();
 
     while(!glfwWindowShouldClose(window)){
         float currentFrame = glfwGetTime();
