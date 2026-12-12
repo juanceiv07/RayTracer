@@ -15,6 +15,19 @@ FetchContent_Declare(
   GIT_TAG 1.0.2
 )
 FetchContent_MakeAvailable(glm)
+FetchContent_Declare(imgui_external
+	URL https://github.com/ocornut/imgui/archive/refs/tags/v1.90.8.tar.gz
+	EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(imgui_external)
+
+add_library(imgui
+	${imgui_external_SOURCE_DIR}/imgui.cpp
+	${imgui_external_SOURCE_DIR}/imgui_draw.cpp
+	${imgui_external_SOURCE_DIR}/imgui_tables.cpp
+	${imgui_external_SOURCE_DIR}/imgui_widgets.cpp
+	${imgui_external_SOURCE_DIR}/backends
+)
 
 
 find_package(OpenGL REQUIRED)
@@ -27,6 +40,7 @@ add_executable(Rayt
     src/glad.c
 )
 
+target_include_directories(imgui PUBLIC ${imgui_external_SOURCE_DIR})
 target_include_directories(Rayt PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/include)
 target_link_libraries(Rayt
     glfw

@@ -263,6 +263,7 @@ int render(Scene& current_scene){
 
     float deltaTime = 0.0f;	// Time between current frame and last frame
     float lastFrame = 0.0f;
+    // ImGUI
 
     while(!glfwWindowShouldClose(window)){
         float currentFrame = glfwGetTime();
