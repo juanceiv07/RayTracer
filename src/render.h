@@ -127,6 +127,7 @@ void mouse_callback(GLFWwindow* window, double xposIn, double yposIn){
     auto z = sin(yaw*M_PI/180) * cos(pitch * M_PI/180);
     cameraFront = unit_vector(Vector(x, y, z));
 }
+
 void mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
 {
     if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS){
@@ -144,6 +145,7 @@ void mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
         if(menu){
             double xpos, ypos;
             glfwGetCursorPos(window, &xpos, &ypos);
+
 
         }
     }

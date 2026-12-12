@@ -17,38 +17,42 @@
 #include "Mate.h"
 #include "Render.h"
 
+inline std::shared_ptr<Material> genMaterial(int i){
+  switch (i) {
+    case 0: {return std::make_shared<Mate>(0.1,Vector(1,1,1), 0.05, 8, Vector(0.8,0.5,0));} // Mate 1
+    case 1: {return std::make_shared<Mate>(0.1, Vector(1, 1, 1), 0.6,96, Vector(0,0,1));} // Cera
+    case 2: {return std::make_shared<Metal>(2,Vector(0.5,0.5,0.5));} // Mirror
+    case 3: {return std::make_shared<Metal>(2,Vector(2.0,2.0,2.0));} // Metal 2
+    default: return std::make_shared<Mate>(0.1,Vector(1,1,1), 0.1, 12, Vector(0.5,1,0.5)); // Mate 2
+  }
+}
 
+void default_scene(Scene& current){
+  Light light1 = Light(Vector(-35,5,-12), 1, Vector(1,1,1), 10);
+  Light light2 = Light(Vector(4,15,-45), 2 , Vector(1,1,1), 100);
+  current.addLight(light1);
+  current.addLight(light2);
 
- void default_scene(Scene& current){
-   Light light1 = Light(Vector(8,5,-18), 1, Vector(1,1,1), 100);
-   Light light2 = Light(Vector(-15,4,-8), 2 , Vector(1,1,1), 100);
-   current.addLight(light1);
-   current.addLight(light2);
+  Vector p1 = Vector(0,-1,0);
+  int a = std::numeric_limits<int>::max();
 
-   Vector p1 = Vector(0,-1,0);
-   int a = std::numeric_limits<int>::max();
-   auto mate1 = std::make_shared<Mate>(0.1,Vector(1,1,1), 0.05, 8, Vector(0.8,0.5,0));
-   auto cera = std::make_shared<Mate>(0.1, Vector(1, 1, 1), 0.6,96, Vector(0,0,1));
-   auto metal1 = std::make_shared<Metal>(2,Vector(0.5,0.5,0.5));
-   auto mate2 = std::make_shared<Mate>(0.1,Vector(1,1,1), 0.1, 12, Vector(0.5,1,0.5));
-   auto metal2 = std::make_shared<Metal>(4,Vector(1.0,1.0,0.0));
+  auto ground = std::make_shared<Wall>(a, a, p1, "floor", genMaterial(-1));
+  auto ground_center = ground->getCenter();
+  auto sphere1 = std::make_shared<Sphere>(Vector(5, ground_center.getY(), -10), 1, genMaterial(0));
+  auto sphere2 = std::make_shared<Sphere>(Vector(-10, ground_center.getY(), -20), 4, genMaterial(3));
+  auto sphere3 = std::make_shared<Sphere>(Vector(-3, ground_center.getY(), -8), 1, genMaterial(1));
+  auto wall1 =  std::make_shared<Wall>(20,10,Vector(5,ground_center.getY() + 5,-40),"front",genMaterial(1));
+  auto wall2 = std::make_shared<Wall>(10,50,Vector(20,ground_center.getY() + 5,-20),"side",genMaterial(2));
+  auto wall3 = std::make_shared<Wall>(10,20,Vector(5,ground_center.getY() + 15,-25),"floor",genMaterial(0));
 
-
-   auto ground = std::make_shared<Wall>(a, a, p1, "floor", mate1);
-   auto ground_center = ground->getCenter();
-   auto sphere1 = std::make_shared<Sphere>(Vector(5, ground_center.getY(), -10), 1, cera);
-   auto sphere2 = std::make_shared<Sphere>(Vector(-10, ground_center.getY(), -20), 4, metal2);
-   auto sphere3 = std::make_shared<Sphere>(Vector(-3, ground_center.getY(), -8), 1, mate2);
-   auto wall1 =  std::make_shared<Wall>(20,15,Vector(5,ground_center.getY() + 10,-15),"front",cera);
-   auto wall2 = std::make_shared<Wall>(10,50,Vector(20,ground_center.getY() + 5,-20),"side",metal2);
-
-   current.addHittable(ground);
-   current.addHittable(sphere1);
-   current.addHittable(sphere2);
-   current.addHittable(sphere3);
-   current.addHittable(wall1);
-   current.addHittable(wall2);
- }
+  current.addHittable(ground);
+  current.addHittable(sphere1);
+  current.addHittable(sphere2);
+  current.addHittable(sphere3);
+  current.addHittable(wall1);
+  current.addHittable(wall2);
+  current.addHittable(wall3);
+}
  
  int main(){
     Scene current_scene;
@@ -56,9 +60,3 @@
     render(current_scene);
     return 0;
  }
-
- //clean and encapsule classes. Default materials. Clean unnecessary headers. But mostly, clean this whole code - 
- //- before further dev.
- //if possible try to fix error messages in vscode.
- //read plan.txt in linux.
- // deactivate AI.

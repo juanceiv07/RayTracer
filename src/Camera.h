@@ -34,6 +34,9 @@ class Camera{
 
         }
         void update(){
+            if((cameraTarget - pos).length_squared() == 0){
+                pos = cameraTarget - Vector(0,0,1);
+            }
             cameraDirection = unit_vector(pos - cameraTarget);
 
             auto cameraRight = unit_vector(cross(Vector(0, 1, 0), cameraDirection));
@@ -50,11 +53,6 @@ class Camera{
             auto viewport_upper_left = pos -  focal_len * cameraDirection - viewport_u/2 - viewport_v/2;
             px00 = viewport_upper_left + 0.5 * (px_delta_u + px_delta_v);
 
-        }
-        void setTarget(Vector& n){
-            if((pos - n).length_squared() > 0){
-                cameraTarget = n;
-            }
         }
         Vector pixel0() const{
             return px00;

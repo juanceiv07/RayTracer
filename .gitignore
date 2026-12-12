@@ -9,3 +9,4 @@ perf.data.old
 build-prof
 t.cpp
 t.exe
+.vscode
