@@ -15,50 +15,50 @@ class Wall : public Hittable{
     public:
     float width; //ray1
     float height; //ray2
-    Ray ray1;
-    Ray ray2;
+    Vector u;
+    Vector v;
     std::string type;
-    Vector center;
+    Vector normal;
     //Center --> vertex;
     Wall(float w, float l, Vector p, std::string pos, const std::shared_ptr<const Material>& material): Hittable(p, material){
         width = w;
         height = l;
-        center = p;
         if (pos == "floor"){
-            ray1 = Ray(p,Vector(1,0,0));
-            ray2 = Ray(p,Vector(0,0,-1));
+            u = Vector(1.0,0.0,0.0);
+            v = Vector(0.0, 0.0, 1.0);
         }
         if(pos == "side"){
-            ray1 = Ray(p,Vector(0,1,0));
-            ray2 = Ray(p,Vector(0,0,1));
+            u = Vector(0.0, 0.0, 1.0);
+            v = Vector(0.0, 1.0 ,0.0);
         }
         if(pos == "front"){
-            ray1 = Ray(p,Vector(1,0,0));
-            ray2 = Ray(p,Vector(0,1,0));
+            u = Vector(1.0, 0.0, 0.0);
+            v = Vector(0.0, 1.0 ,0.0);
         }
+        normal = cross(u, v);
+
     }
     float hit(const Ray& r) const override{
-        Vector plane_normal = getNormal(Vector());
-        float den = (dot(r.getDirection(), plane_normal));
-        if (den == 0){
+        float den = (dot(r.getDirection(), normal));
+        if(std::fabs(den) < 1e-8){
             return -1;
         }
-        float d = dot((center - r.getOrigin()), plane_normal)/(den);
+        float d = dot((center - r.getOrigin()), normal)/(den);
         Vector intersec = r.getOrigin() + d * r.getDirection();
-        float dis1 = std::abs(dot((intersec - ray1.getOrigin()),unit_vector(ray1.getDirection())));
-        float dis2 = std::abs(dot((intersec - ray2.getOrigin()),unit_vector(ray2.getDirection())));
+        float dis1 = std::abs(dot((intersec - center),u));
+        float dis2 = std::abs(dot((intersec - center),v));
         if(dis1 > width/2 || dis2 > height/2){
             return -1;
         }
         return d;
     }
     Vector getNormal(const Vector& hit_point) const override{
-        return cross(ray1.getDirection(), ray2.getDirection());
+        return normal;
     }
     Vector randomPoint(const Vector& p) const override{
         auto r1 = random_float(0, width);
         auto r2 = random_float(0, height);
-        auto final = center + (r1) * ray1.getDirection() + (r2) * ray2.getDirection();
+        auto final = center + (r1) * u + (r2) * v;
         return final;
     }
 };

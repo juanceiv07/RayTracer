@@ -49,7 +49,7 @@ class Light{
     }
     void setPos(Vector ne){
         pos += ne;
-        form.get()->setPos(ne);
+        form.get()->sumPos(ne);
     }
 };
 

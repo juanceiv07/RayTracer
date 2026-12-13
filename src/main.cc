@@ -43,7 +43,7 @@ void default_scene(Scene& current){
   auto sphere3 = std::make_shared<Sphere>(Vector(-3, ground_center.getY(), -8), 1, genMaterial(1));
   auto wall1 =  std::make_shared<Wall>(20,10,Vector(5,ground_center.getY() + 5,-40),"front",genMaterial(1));
   auto wall2 = std::make_shared<Wall>(10,50,Vector(20,ground_center.getY() + 5,-20),"side",genMaterial(2));
-  auto wall3 = std::make_shared<Wall>(10,20,Vector(5,ground_center.getY() + 15,-25),"floor",genMaterial(0));
+  auto wall3 = std::make_shared<Wall>(10,20,Vector(5,ground_center.getY() + 10,-25),"floor",genMaterial(0));
 
   current.addHittable(ground);
   current.addHittable(sphere1);

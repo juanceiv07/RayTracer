@@ -106,6 +106,14 @@ void processInput(GLFWwindow *window, Scene& current)
         current.getSelected()->sumPos(-Vector(1.0, 0.0, 0.0) * cameraSpeed);
         changed = true;
     }
+    if((glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) && (current.getSelected())){
+        current.getSelected()->sumPos(-Vector(0.0, 0.0, 1.0) * cameraSpeed);
+        changed = true;
+    }
+    if((glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) && (current.getSelected())){
+        current.getSelected()->sumPos(Vector(0.0, 0.0, 1.0) * cameraSpeed);
+        changed = true;
+    }
 }
 void mouse_callback(GLFWwindow* window, double xposIn, double yposIn){
     if (menu){
