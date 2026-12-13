@@ -52,7 +52,7 @@ double yaw = -90;
 double pitch = 0.0;
 Vector cameraFront = Vector(0,0,-1);
 bool changed = false;
-bool menu = false;
+bool free_mouse = false;
 bool right_click = false;
 bool in_panel = false;
 void framebuffer_size_callback(GLFWwindow* window, int width, int height){
@@ -114,15 +114,23 @@ void processInput(GLFWwindow *window, Scene& current)
         current.getSelected()->sumPos(Vector(0.0, 0.0, 1.0) * cameraSpeed);
         changed = true;
     }
+    if((glfwGetKey(window, GLFW_KEY_PAGE_UP) == GLFW_PRESS) && (current.getSelected())){
+        current.getSelected()->sumPos(Vector(0.0, 1.0, 0.0) * cameraSpeed);
+        changed = true;
+    }
+    if((glfwGetKey(window, GLFW_KEY_PAGE_DOWN) == GLFW_PRESS) && (current.getSelected())){
+        current.getSelected()->sumPos(-Vector(0.0, 1.0, 1.0) * cameraSpeed);
+        changed = true;
+    }
 }
 void mouse_callback(GLFWwindow* window, double xposIn, double yposIn){
-    if (menu){
+    if (free_mouse){
         return;
     }
     changed = true;
     float posX = static_cast<float>(xposIn);
     float posY = static_cast<float>(yposIn);
-    if (firstMouse) // initially set to true
+    if (firstMouse) 
     {
         lastX = posX;
         lastY = posY;
@@ -155,15 +163,15 @@ void mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
 
         if(glfwGetInputMode(window, GLFW_CURSOR) == GLFW_CURSOR_NORMAL){
             glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-            menu = false;
+            free_mouse = false;
         }else{
             glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-            menu = true;
+            free_mouse = true;
             firstMouse = true;
         }
     }
     if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS){
-        if(menu && !(in_panel)){
+        if(free_mouse && !(in_panel)){
             right_click = true;
         }
     }
@@ -296,6 +304,7 @@ int render(Scene& current_scene){
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
+        ImGui::SetNextWindowPos(ImVec2(0, 0));
 
         float currentFrame = glfwGetTime();
         deltaTime = currentFrame - lastFrame;
@@ -332,13 +341,19 @@ int render(Scene& current_scene){
         glBindVertexArray(VAO);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
-        ImGui::Begin("Light pos");
+        ImGui::Begin("Menu");
         if (selected_){
             float translation[] = {selected_->getCenter().getX(), selected_->getCenter().getY(), selected_->getCenter().getZ()};
+            float rotation[] = {selected_->getRotation_u(), selected_->getRotation_v()};
             if (ImGui::DragFloat3("position", translation, 0.05f)){
                 selected_->setPos(Vector(translation[0], translation[1], translation[2]));
                 changed = true;
-            };
+            }
+            if(ImGui::SliderFloat2("rotation", rotation, 0,2* M_PI)){
+                selected_->rotate(rotation[0], rotation[1]);
+                changed = true;
+            }
+
         }
         if(io.WantCaptureMouse){
             in_panel = true;

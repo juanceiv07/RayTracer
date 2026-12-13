@@ -8,6 +8,7 @@
 #include "Vector.h"
 #include "Utillities.h"
 #include <cstdlib>
+#include <cmath>
 #include <memory>
 #include <string>
 
@@ -35,8 +36,7 @@ class Wall : public Hittable{
             u = Vector(1.0, 0.0, 0.0);
             v = Vector(0.0, 1.0 ,0.0);
         }
-        normal = cross(u, v);
-
+        normal = cross(u, v);        
     }
     float hit(const Ray& r) const override{
         float den = (dot(r.getDirection(), normal));
@@ -60,6 +60,15 @@ class Wall : public Hittable{
         auto r2 = random_float(0, height);
         auto final = center + (r1) * u + (r2) * v;
         return final;
+    }
+    void rotate(float _r1, float _r2) override{
+        auto deltar1 = _r1 - r1;
+        auto deltar2 = _r2 - r2;
+        r1 = _r1;
+        r2 = _r2;
+        u = u * cos(deltar1) + cross(v,u) * sin(deltar1) + v * dot(v, u) * (1 - cos(deltar1));
+        v = v * cos(deltar2) + cross(u , v) * sin(deltar2) + u * dot(u, v) * (1 - cos(deltar2));
+        normal = unit_vector(cross(u,v));
     }
 };
 
