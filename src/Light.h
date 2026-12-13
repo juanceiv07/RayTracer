@@ -33,7 +33,7 @@ class Light{
         return color;
     }
     const Vector& getPos() const{
-        return pos;
+        return form->getCenter();
     }
     float getIntensity() const{
         return intensity;
@@ -46,6 +46,10 @@ class Light{
     }
     bool isEmissive() const{
         return true;
+    }
+    void setPos(Vector ne){
+        pos += ne;
+        form.get()->setPos(ne);
     }
 };
 

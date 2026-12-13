@@ -53,48 +53,57 @@ double pitch = 0.0;
 Vector cameraFront = Vector(0,0,-1);
 bool changed = false;
 bool menu = false;
-
+bool right_click = false;
+bool in_panel = false;
 void framebuffer_size_callback(GLFWwindow* window, int width, int height){
         glViewport(0, 0, width, height);
 }
 
-void processInput(GLFWwindow *window, Camera& cam)
+void processInput(GLFWwindow *window, Scene& current)
 {
     if(glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
     const float cameraSpeed = 1.0f; // adjust accordingly
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS){
-        cam.pos += cameraSpeed * cameraFront;
-        cam.cameraTarget += cameraSpeed * (-cam.cameraDirection);
-        cam.update();
+        current.Cam.pos += cameraSpeed * cameraFront;
+        current.Cam.cameraTarget += cameraSpeed * (current.Cam.cameraDirection);
+        current.Cam.update();
         changed = true;
     }
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS){
-        cam.pos += -cameraSpeed * cameraFront;
-        cam.cameraTarget += -cameraSpeed * (-cam.cameraDirection);
-        cam.update();
+        current.Cam.pos += -cameraSpeed * cameraFront;
+        current.Cam.cameraTarget += -cameraSpeed * (-current.Cam.cameraDirection);
+        current.Cam.update();
         changed = true;
     }
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS){
-        cam.pos += (-unit_vector(cross(cameraFront, cam.cameraUp)) * cameraSpeed);
-        cam.cameraTarget += (-unit_vector(cross(cameraFront, cam.cameraUp)) * cameraSpeed);
-        cam.update();
+        current.Cam.pos += (-unit_vector(cross(cameraFront, current.Cam.cameraUp)) * cameraSpeed);
+        current.Cam.cameraTarget += (-unit_vector(cross(cameraFront, current.Cam.cameraUp)) * cameraSpeed);
+        current.Cam.update();
         changed = true;
     }
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS){
-        cam.pos += (unit_vector(cross(cameraFront, cam.cameraUp)) * cameraSpeed);
-        cam.cameraTarget += (unit_vector(cross(cameraFront, cam.cameraUp)) * cameraSpeed);
-        cam.update();
+        current.Cam.pos += (unit_vector(cross(cameraFront, current.Cam.cameraUp)) * cameraSpeed);
+        current.Cam.cameraTarget += (unit_vector(cross(cameraFront, current.Cam.cameraUp)) * cameraSpeed);
+        current.Cam.update();
         changed = true;
     }
     if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS){
-        cam.pos += cameraSpeed * Vector(0,1,0);
-        cam.update();
+        current.Cam.pos += cameraSpeed * Vector(0,1,0);
+        current.Cam.update();
         changed = true;
     }
     if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS){
-        cam.pos += -cameraSpeed * Vector(0,1,0);
-        cam.update();
+        current.Cam.pos += -cameraSpeed * Vector(0,1,0);
+        current.Cam.update();
+        changed = true;
+    }
+    if((glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) && (current.getSelected())){
+        current.getSelected()->sumPos(Vector(1.0, 0.0, 0.0) * cameraSpeed);
+        changed = true;
+    }
+    if((glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS) && (current.getSelected())){
+        current.getSelected()->sumPos(-Vector(1.0, 0.0, 0.0) * cameraSpeed);
         changed = true;
     }
 }
@@ -146,11 +155,8 @@ void mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
         }
     }
     if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS){
-        if(menu){
-            double xpos, ypos;
-            glfwGetCursorPos(window, &xpos, &ypos);
-
-
+        if(menu && !(in_panel)){
+            right_click = true;
         }
     }
 }
@@ -274,11 +280,18 @@ int render(Scene& current_scene){
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 330");
     ImGui::StyleColorsDark();
+    auto lights = current_scene.getLights();
+    std::shared_ptr<Hittable> selected_ = nullptr;
 
     while(!glfwWindowShouldClose(window)){
+
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+
         float currentFrame = glfwGetTime();
         deltaTime = currentFrame - lastFrame;
-        processInput(window, current_scene.Cam);
+        processInput(window, current_scene);
         if(changed){
             lastFrame = currentFrame;
             current_scene.Cam.cameraTarget = current_scene.Cam.pos + cameraFront;
@@ -292,6 +305,15 @@ int render(Scene& current_scene){
                 gen_image(image1, current_scene, samples);
             }
         }
+        if(right_click){
+            double xpos, ypos;
+            glfwGetCursorPos(window, &xpos, &ypos);
+            auto u = xpos/width_window;
+            auto v = ypos / height_window;
+            current_scene.search(u, v);
+            selected_ = current_scene.getSelected();
+        }
+        right_click= false;
         changed = false;
 
         glClearColor(0.9f, 0.3f, 0.3f, 1.0f);
@@ -302,11 +324,31 @@ int render(Scene& current_scene){
         glBindVertexArray(VAO);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
+        ImGui::Begin("Light pos");
+        if (selected_){
+            float translation[] = {selected_->getCenter().getX(), selected_->getCenter().getY(), selected_->getCenter().getZ()};
+            if (ImGui::DragFloat3("position", translation, 0.05f)){
+                selected_->setPos(Vector(translation[0], translation[1], translation[2]));
+                changed = true;
+            };
+        }
+        if(io.WantCaptureMouse){
+            in_panel = true;
+        }else{
+            in_panel = false;
+        }
+        ImGui::End();
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
         glfwPollEvents();
         glfwSwapBuffers(window);
     }
     glDeleteVertexArrays(1, &VAO);
     glDeleteBuffers(1, &VBO);
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
 
     glfwTerminate();
     return 0;

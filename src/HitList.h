@@ -34,7 +34,14 @@ class HitList{
           t = t_min;
           return nearest;
       }
-
+      std::shared_ptr<Hittable> Find(const Hittable* n){
+        for(auto& p: hittables){
+            if(n == p.get()){
+                return p;
+            }
+        }
+        return nullptr;
+      }
 
 };
 

@@ -2,9 +2,11 @@
 #define SCENE_H
 
 #include "HitList.h"
+#include "Hittable.h"
 #include "Light.h"
 #include "Camera.h"
 #include "Material.h"
+#include "Ray.h"
 #include <memory>
 #include <vector>
 
@@ -14,6 +16,7 @@ class Scene{
         std::vector<Light> light_list;
         Camera Cam;
         std::vector<std::unique_ptr<Material>> materials_table;
+        std::weak_ptr<Hittable> selected;
         Scene(){
             Cam = Camera(Vector(0,0,0), 2, 720, 405, Vector(0, 0, -1));
             list = HitList();
@@ -36,5 +39,21 @@ class Scene{
         std::vector<Light>& getLights(){
             return light_list;
         }
+        Light& getLights(int i){
+            return light_list[i];
+        }
+        void search(float u, float v){
+            auto viewport_point = Cam.pixel0() + u * Cam.deltaU() * Cam.image_width + v * Cam.deltaV() * Cam.image_height;
+            auto direction = Ray(Cam.pos, viewport_point - Cam.pos);
+            float t;
+            auto pre = list.SendRay(direction, t);
+            selected.reset();
+            selected = list.Find(pre);
+        }
+        std::shared_ptr<Hittable> getSelected() const {
+            return selected.lock();
+        }
+
 };
+
 #endif

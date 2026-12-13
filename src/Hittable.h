@@ -9,11 +9,10 @@
 
 
 class Hittable{
-    protected:
-    Vector center;
-    std::shared_ptr<const Material> mater;
-    bool is_emissive = false;
     public:
+        Vector center;
+        std::shared_ptr<const Material> mater;
+        bool is_emissive = false;
         Hittable(Vector _center, const std::shared_ptr<const Material>& _material): center(_center), mater(_material){}
         virtual float hit(const Ray& r) const = 0;
         Vector getCenter(){
@@ -26,6 +25,8 @@ class Hittable{
         virtual Vector randomPoint(const Vector& p) const = 0;
         virtual bool isEmissive() const {return is_emissive;}
         virtual void setEmissive() { is_emissive = true;}
+        virtual void setPos(Vector n) {center = n;}
+        virtual void sumPos(Vector n) {center += n;} 
 };
 
 #endif
