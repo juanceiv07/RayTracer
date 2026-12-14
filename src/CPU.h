@@ -69,7 +69,7 @@ void gen_image(Image& img, Scene& scene, int samples){
     Camera Cam = scene.Cam;
     int samples_per_pixel = samples;
 
-    #pragma omp parallel for schedule(dynamic, 4)
+    #pragma omp parallel for schedule(dynamic, 6)
     for (int  j = 0 ; j < height ; j++){
         for (int i = 0; i < width; i++){
             auto pixel_color = Vector(0,0,0);
