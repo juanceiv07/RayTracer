@@ -18,6 +18,8 @@ class Wall : public Hittable{
     float height; //ray2
     Vector u;
     Vector v;
+    Vector u_og;
+    Vector v_og;
     std::string type;
     Vector normal;
     //Center --> vertex;
@@ -36,6 +38,8 @@ class Wall : public Hittable{
             u = Vector(1.0, 0.0, 0.0);
             v = Vector(0.0, 1.0 ,0.0);
         }
+        u_og = u;
+        v_og = v;
         normal = cross(u, v);        
     }
     float hit(const Ray& r) const override{
@@ -68,6 +72,13 @@ class Wall : public Hittable{
         r2 = _r2;
         u = u * cos(deltar1) + cross(v,u) * sin(deltar1) + v * dot(v, u) * (1 - cos(deltar1));
         v = v * cos(deltar2) + cross(u , v) * sin(deltar2) + u * dot(u, v) * (1 - cos(deltar2));
+        normal = unit_vector(cross(u,v));
+    }
+    void reset_rotation() override{
+        r1 = 0.0f;
+        r2 = 0.0f;
+        u = u_og;
+        v = v_og;
         normal = unit_vector(cross(u,v));
     }
 };

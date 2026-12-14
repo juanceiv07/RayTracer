@@ -32,6 +32,7 @@ class Hittable{
         virtual void rotate(float r1, float r2) {}
         virtual float getRotation_u() const {return r1;}
         virtual float getRotation_v() const {return r2;}
+        virtual void reset_rotation() {};
 };
 
 #endif

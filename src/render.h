@@ -353,6 +353,10 @@ int render(Scene& current_scene){
                 selected_->rotate(rotation[0], rotation[1]);
                 changed = true;
             }
+            if(ImGui::Button("Reset rotation")){
+                selected_->reset_rotation();
+                changed = true;
+            }
 
         }
         if(io.WantCaptureMouse){
