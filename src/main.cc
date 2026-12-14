@@ -21,22 +21,22 @@ inline std::shared_ptr<Material> genMaterial(int i){
   switch (i) {
     case 0: {return std::make_shared<Mate>(0.1,Vector(1,1,1), 0.05, 8, Vector(0.8,0.5,0));} // Mate 1
     case 1: {return std::make_shared<Mate>(0.1, Vector(1, 1, 1), 0.6,96, Vector(0,0,1));} // Cera
-    case 2: {return std::make_shared<Metal>(2,Vector(0.5,0.5,0.5));} // Mirror
-    case 3: {return std::make_shared<Metal>(2,Vector(2.0,2.0,2.0));} // Metal 2
-    default: return std::make_shared<Mate>(0.1,Vector(1,1,1), 0.1, 12, Vector(0.5,1,0.5)); // Mate 2
+    case 2: {return std::make_shared<Metal>(2,Vector(0.6,0.6,0.6));} // Mirror
+    case 3: {return std::make_shared<Metal>(2,Vector(1.0,0.78,0.34));} // Metal 2
+    default: return std::make_shared<Mate>(0.1,Vector(0.5,1,1), 0.1, 12, Vector(0.5,1,0.5)); // Mate 2
   }
 }
 
 void default_scene(Scene& current){
-  Light light1 = Light(Vector(-35,5,-12), 1, Vector(1,1,1), 10);
-  Light light2 = Light(Vector(4,15,-45), 2 , Vector(1,1,1), 100);
+  Light light1 = Light(Vector(-35,5,-12), 1, Vector(1,1,1), 50);
+  Light light2 = Light(Vector(4,15,-45), 2 , Vector(1,1,1), 200);
   current.addLight(light1);
   current.addLight(light2);
 
   Vector p1 = Vector(0,-1,0);
   int a = std::numeric_limits<int>::max();
 
-  auto ground = std::make_shared<Wall>(a, a, p1, "floor", genMaterial(-1));
+  auto ground = std::make_shared<Wall>(200, 200, p1, "floor", genMaterial(-1));
   auto ground_center = ground->getCenter();
   auto sphere1 = std::make_shared<Sphere>(Vector(5, ground_center.getY(), -10), 1, genMaterial(0));
   auto sphere2 = std::make_shared<Sphere>(Vector(-10, ground_center.getY(), -20), 4, genMaterial(3));

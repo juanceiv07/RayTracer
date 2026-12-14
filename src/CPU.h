@@ -37,23 +37,26 @@ Vector ray_color(const Ray& r, HitList& list, std::vector<Light>& light_list, in
 
     Vector intersec = r.getOrigin() + t * r.getDirection();
     auto normal = result->getNormal(intersec);
-    auto final = material->environment();
+    if (dot(r.getDirection(), normal) > 0 ) {normal = -normal;}
+    auto color = material->environment();
 
     for(const auto& light : light_list){
-        Ray shadow = Ray(intersec, light.randomPoint(intersec) - intersec);
-        final += light.getColor() * light.getIntensity() * material->shading(shadow.getDirection(), normal, -r.getDirection());
+        auto to_light = light.randomPoint(intersec) - intersec;
+        Ray shadow = Ray(intersec, to_light);
+        if(dot(normal, unit_vector(to_light)) <=0) {continue;}
         float shadow_t = 0;
         auto block = list.SendRay(shadow, shadow_t);
         if(block && !block->isEmissive()){
-                final *= 0.2;
+            continue;
         }
+        color += light.getColor() * light.getIntensity() * material->shading(shadow.getDirection(), normal, -r.getDirection());
     }
-
     Ray scattered;
     if (material->scatter(r, normal, intersec, scattered)){
-        final += ray_color(scattered, list, light_list, depth -1);
+        color +=  material->color * ray_color(scattered, list, light_list, depth -1);
     }
-    return final;
+
+    return color;
 }
 
 void gen_image(Image& img, Scene& scene, int samples){
