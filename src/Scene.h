@@ -53,6 +53,24 @@ class Scene{
         std::shared_ptr<Hittable> getSelected() const {
             return selected.lock();
         }
+        void select(std::shared_ptr<Hittable> p){
+            selected.reset();
+            for(auto& h: list.hittables){
+                if(h == p){ 
+                    selected = p;
+                    break;
+                    }
+            }
+        }
+        bool search_name(std::string name){
+            for(auto& h : list.hittables){
+                if(name == h->name){
+                    selected = h;
+                    return true;
+                }
+            }
+            return false;
+        }
 
 };
 

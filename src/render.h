@@ -300,6 +300,7 @@ int render(Scene& current_scene){
     std::shared_ptr<Hittable> selected_ = nullptr;
 
     while(!glfwWindowShouldClose(window)){
+        selected_ = current_scene.getSelected();
 
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
@@ -329,7 +330,6 @@ int render(Scene& current_scene){
             auto v = ypos / height_window;
             current_scene.search(u, v);
             selected_ = current_scene.getSelected();
-            std::cout<< selected_->name;
         }
         right_click= false;
         changed = false;
@@ -365,6 +365,16 @@ int render(Scene& current_scene){
         }else{
             in_panel = false;
         }
+        ImGui::ListBoxHeader("Items");
+        for(auto item: current_scene.list.hittables){
+            ImGui::PushID(item.get());
+            const char* item_name = item->name.empty()? "No name" : item->name.c_str();
+            if(ImGui::Selectable(item_name, selected_ == item)){
+                current_scene.select(item);
+            }
+            ImGui::PopID();
+        }
+        ImGui::ListBoxFooter();
         ImGui::End();
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
