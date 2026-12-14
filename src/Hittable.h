@@ -15,7 +15,9 @@ class Hittable{
         bool is_emissive = false;
         float r1 = 0.0f;
         float r2 = 0.0f;
-        Hittable(Vector _center, const std::shared_ptr<const Material>& _material): center(_center), mater(_material){}
+        bool visible = true;
+        std::string name;
+        Hittable(Vector _center, const std::shared_ptr<const Material>& _material, std::string _name): center(_center), mater(_material), name(_name){}
         virtual float hit(const Ray& r) const = 0;
         Vector getCenter(){
             return center;
@@ -33,6 +35,8 @@ class Hittable{
         virtual float getRotation_u() const {return r1;}
         virtual float getRotation_v() const {return r2;}
         virtual void reset_rotation() {};
+        virtual void setVisible() {visible = !(visible);}
+        virtual bool isVisible() const{return visible; }
 };
 
 #endif

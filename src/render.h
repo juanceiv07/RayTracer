@@ -329,6 +329,7 @@ int render(Scene& current_scene){
             auto v = ypos / height_window;
             current_scene.search(u, v);
             selected_ = current_scene.getSelected();
+            std::cout<< selected_->name;
         }
         right_click= false;
         changed = false;

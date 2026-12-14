@@ -23,7 +23,7 @@ class Wall : public Hittable{
     std::string type;
     Vector normal;
     //Center --> vertex;
-    Wall(float w, float l, Vector p, std::string pos, const std::shared_ptr<const Material>& material): Hittable(p, material){
+    Wall(float w, float l, Vector p, std::string pos, const std::shared_ptr<const Material>& material, std::string  _namme): Hittable(p, material, _namme){
         width = w;
         height = l;
         if (pos == "floor"){

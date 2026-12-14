@@ -36,14 +36,14 @@ void default_scene(Scene& current){
   Vector p1 = Vector(0,-1,0);
   int a = std::numeric_limits<int>::max();
 
-  auto ground = std::make_shared<Wall>(200, 200, p1, "floor", genMaterial(-1));
+  auto ground = std::make_shared<Wall>(200, 200, p1, "floor", genMaterial(-1), "Ground");
   auto ground_center = ground->getCenter();
-  auto sphere1 = std::make_shared<Sphere>(Vector(5, ground_center.getY(), -10), 1, genMaterial(0));
-  auto sphere2 = std::make_shared<Sphere>(Vector(-10, ground_center.getY(), -20), 4, genMaterial(3));
-  auto sphere3 = std::make_shared<Sphere>(Vector(-3, ground_center.getY(), -8), 1, genMaterial(1));
-  auto wall1 =  std::make_shared<Wall>(20,10,Vector(5,ground_center.getY() + 5,-40),"front",genMaterial(1));
-  auto wall2 = std::make_shared<Wall>(10,50,Vector(20,ground_center.getY() + 5,-20),"side",genMaterial(2));
-  auto wall3 = std::make_shared<Wall>(10,20,Vector(5,ground_center.getY() + 10,-25),"floor",genMaterial(0));
+  auto sphere1 = std::make_shared<Sphere>(Vector(5, ground_center.getY(), -10), 1, genMaterial(0), "Sphere 1");
+  auto sphere2 = std::make_shared<Sphere>(Vector(-10, ground_center.getY(), -20), 4, genMaterial(3), "Sphere 2");
+  auto sphere3 = std::make_shared<Sphere>(Vector(-3, ground_center.getY(), -8), 1, genMaterial(1), "Sphere 3");
+  auto wall1 =  std::make_shared<Wall>(20,10,Vector(5,ground_center.getY() + 5,-40),"front",genMaterial(1), "Wall 1");
+  auto wall2 = std::make_shared<Wall>(10,50,Vector(20,ground_center.getY() + 5,-20),"side",genMaterial(2), "Wall 2");
+  auto wall3 = std::make_shared<Wall>(10,20,Vector(5,ground_center.getY() + 10,-25),"floor",genMaterial(0), "Wall 3");
 
   current.addHittable(ground);
   current.addHittable(sphere1);

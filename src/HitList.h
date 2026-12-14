@@ -25,6 +25,7 @@ class HitList{
           float t_min = std::numeric_limits<double>::infinity();
           const Hittable* nearest = nullptr;
           for(const auto& h : hittables){
+            if (!(h->isVisible())){continue;}
               float t = h->hit(r);
               if(t_min > 0.00001 && t > 0.00001 && t < t_min){
                   t_min = t;
